@@ -63,7 +63,21 @@ import {
   PRIMARY_LOCAL_ENVIRONMENT_ID,
 } from "@t3tools/contracts";
 import type { EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
-import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import { useAtomValue } from "@effect/atom-react";
+import { useAtomCommand } from "../../state/use-atom-command";
+import { serverEnvironment } from "../../state/server";
+import {
+  isAtomCommandInterrupted,
+  settlePromise,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
+import {
+  pastedSecretReference,
+  pastedSecretReferenceFiles,
+  secretRequestFailureMessage,
+  type PastedSecretSource,
+} from "@t3tools/client-runtime/secret-request";
+import { AddSecretDialog } from "./AddSecretDialog";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { formatComposerModelMention } from "@t3tools/client-runtime/composer-model-mentions";
@@ -1259,6 +1273,39 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         : undefined))
     : undefined;
   const canManageProviders = useEnvironmentScope(environmentId, AuthProvidersManageScope);
+  const supportsPastedSecretFiles = useAtomValue(
+    serverEnvironment.configValueAtom(environmentId),
+    (config) => config?.pastedSecretFiles === true,
+  );
+  const canStorePastedSecretPermitted = useAtomValue(
+    serverEnvironment.storePastedSecret.permissionAtom(environmentId),
+  );
+  const canStorePastedSecrets =
+    canOperateThread && canStorePastedSecretPermitted && supportsPastedSecretFiles;
+  const requiresSecretSelections =
+    activePendingProgress?.activeQuestion?.multiSelect === true &&
+    activePendingProgress.activeQuestion.required === true &&
+    activePendingProgress.activeQuestion.minSelections !== undefined;
+  const [addingSecret, setAddingSecret] = useState<{
+    readonly targetKey: string;
+    readonly takenNames: readonly string[];
+    readonly insertAt: { readonly prompt: string; readonly at: number };
+  } | null>(null);
+  if (addingSecret !== null && addingSecret.targetKey !== attachmentTargetKey) {
+    setAddingSecret(null);
+  }
+  const startAddingSecret = (at: number) =>
+    setAddingSecret({
+      targetKey: attachmentTargetKey,
+      takenNames: pastedSecretReferenceFiles(promptRef.current).map((ref) => ref.name),
+      insertAt: { prompt: promptRef.current, at },
+    });
+  const storePastedSecretCommand = useAtomCommand(serverEnvironment.storePastedSecret, {
+    label: "store pasted secret",
+    // Failure causes can contain the key.
+    reportFailure: false,
+    reportDefect: false,
+  });
   // One object per open, so a late close from an earlier wizard cannot clear a newer one.
   const [addProviderRequest, setAddProviderRequest] = useState<{
     environmentId: EnvironmentId;
@@ -1512,6 +1559,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     sideChatAvailable: props.sideChatAvailable === true,
     sideChatDisabledReason: props.sideChatDisabledReason ?? null,
     freshSessionAvailable: props.onFreshSession !== undefined,
+    secretAvailable: canStorePastedSecrets && !requiresSecretSelections,
     compactSlashCommandAvailable,
     slashCommandAtPromptStart,
     selectedProvider,
@@ -2760,6 +2808,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         if (applied) {
           setComposerHighlightedItemId(null);
           setIsComposerModelPickerOpen(true);
+        }
+        return;
+      }
+      if (item.command === "secret") {
+        const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
+          expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+          focusEditorAfterReplace: false,
+        });
+        if (applied) {
+          setComposerHighlightedItemId(null);
+          startAddingSecret(trigger.rangeStart);
         }
         return;
       }
@@ -4703,11 +4762,47 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         onRemoveFile={removeComposerFileFromDraft}
       />
     ) : null;
+  const openAddSecretStable = useStableCallback(() =>
+    startAddingSecret(readLiveComposerSelection().start),
+  );
+  const addSecret = (name: string, secret: PastedSecretSource) => {
+    const target = addingSecret;
+    const threadId = activeThreadId ?? routeThreadRef.threadId;
+    const input =
+      "value" in secret
+        ? { threadId, value: secret.value }
+        : { threadId, reference: secret.reference };
+    void (async () => {
+      const result = await storePastedSecretCommand({ environmentId, input });
+      if (target && attachmentTargetKeyRef.current !== target.targetKey) return;
+      if (result._tag !== "Success") {
+        if (!isAtomCommandInterrupted(result)) {
+          toastManager.add({
+            type: "error",
+            title: secretRequestFailureMessage(squashAtomCommandFailure(result), m),
+          });
+        }
+        return;
+      }
+      const text = pastedSecretReference(name, result.value.file);
+      const current = promptRef.current;
+      const rawAt =
+        target && target.insertAt.prompt === current ? target.insertAt.at : current.length;
+      const at = Math.max(0, Math.min(rawAt, current.length));
+      const needsLeadingSpace = at > 0 && !/\s$/u.test(current.slice(0, at));
+      const needsTrailingSpace = at === current.length || !/^\s/u.test(current.slice(at));
+      const insertion = `${needsLeadingSpace ? " " : ""}${text}${needsTrailingSpace ? " " : ""}`;
+      applyPromptReplacement(at, at, insertion, { focusEditorAfterReplace: true });
+    })();
+  };
   const composerAttachButton =
     showComposerAttachAction && !speechInput.freezesEditor ? (
       <ComposerAttachButton
         onOpenPicker={() => composerAttachInputRef.current?.click()}
         onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
+        onAddSecret={
+          canStorePastedSecrets && !requiresSecretSelections ? openAddSecretStable : undefined
+        }
       />
     ) : null;
   // Resolved outside the footer's JSX: inline, the prompt becomes a dependency of the whole footer and every typed character rebuilds it.
@@ -5349,6 +5444,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         <div className="relative">{activityPill}</div>
       )}
       {composerForm}
+      {addingSecret ? (
+        <AddSecretDialog
+          environmentId={environmentId}
+          takenNames={addingSecret.takenNames}
+          onAdd={addSecret}
+          close={() => setAddingSecret(null)}
+        />
+      ) : null}
       {addProviderRequest ? (
         <Suspense fallback={null}>
           <LazyComposerAddProviderDialog

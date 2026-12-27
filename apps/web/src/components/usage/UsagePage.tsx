@@ -435,7 +435,7 @@ export function UsagePage() {
         className="w-full @xl/usage-page:w-auto"
         aria-label={gt`Usage metric`}
         variant="segmented"
-        size="toolbar"
+        size="default"
         value={[metric]}
         onValueChange={(next) => {
           const value = next[0];

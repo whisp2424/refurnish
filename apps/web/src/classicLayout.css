@@ -154,7 +154,7 @@
     display: contents !important;
     & > :not([data-chat-composer-actions]) {
       grid-area: 1/1;
-      margin: 8px 0 0 4px !important;
+      margin: 8px 0 0 8px !important;
     }
     & > :not([data-chat-composer-actions]) button {
       width: 32px;
@@ -170,7 +170,7 @@
   [data-chat-composer-actions] {
     position: static !important;
     grid-area: 1/3;
-    margin: 8px 14px 0 0;
+    margin: 8px 8px 0 0;
     gap: 0 !important;
     background: color-mix(in srgb, var(--foreground) 7%, transparent);
     border-radius: 12px;
@@ -274,12 +274,12 @@
     [data-chat-composer-footer] > :not([data-chat-composer-actions]) {
       z-index: 1;
       align-self: end;
-      margin: 0 0 8px 4px !important;
+      margin: 0 0 8px 8px !important;
     }
     [data-chat-composer-actions] {
       align-self: end;
       z-index: 1;
-      margin: 0 14px 8px 0;
+      margin: 0 8px 8px 0;
     }
   }
   [data-chat-composer-body]:has([data-composer-attachments])
