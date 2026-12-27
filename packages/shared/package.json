@@ -501,6 +501,10 @@
       "types": "./src/usageLimits.ts",
       "import": "./src/usageLimits.ts"
     },
+    "./limitForecast": {
+      "types": "./src/limitForecast.ts",
+      "import": "./src/limitForecast.ts"
+    },
     "./desktopAppControl": {
       "types": "./src/desktopAppControl.ts",
       "import": "./src/desktopAppControl.ts"

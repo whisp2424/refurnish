@@ -1,6 +1,6 @@
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts";
+import { ProviderDriverKind } from "@t3tools/contracts";
 import type { UsageProviderKind } from "@t3tools/contracts";
-
-import { PROVIDER_DISPLAY_NAMES, ProviderDriverKind } from "@t3tools/contracts";
 
 import type { UsageMetric } from "./usageShortcuts";
 
@@ -46,12 +46,20 @@ export const PROVIDER_PRESENTATION = {
     color: "#4d9f8a",
     driverKind: ProviderDriverKind.make("pi"),
   },
+  githubCopilot: {
+    label: "GitHub Copilot",
+    color: "#be62bb",
+    driverKind: ProviderDriverKind.make("githubCopilot"),
+  },
   muse: {
     label: "Muse Code",
     color: "#0866ff",
     driverKind: ProviderDriverKind.make("muse"),
   },
 } satisfies Record<UsageProviderKind, UsageProviderPresentation>;
+
+/** Providers whose logo already carries their chart color. The rest need a swatch to key the chart. */
+export const LOGO_IS_CHART_KEY: ReadonlySet<UsageProviderKind> = new Set(["codex", "claude"]);
 
 export const PROVIDER_ORDER = Object.keys(PROVIDER_PRESENTATION) as UsageProviderKind[];
 

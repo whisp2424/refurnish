@@ -451,6 +451,14 @@
       "types": "./src/state/usageAccess.ts",
       "default": "./src/state/usageAccess.ts"
     },
+    "./state/usage-selection": {
+      "types": "./src/state/usageSelection.ts",
+      "default": "./src/state/usageSelection.ts"
+    },
+    "./list-format": {
+      "types": "./src/listFormat.ts",
+      "default": "./src/listFormat.ts"
+    },
     "./state/shared-settings": {
       "types": "./src/state/sharedSettings.ts",
       "default": "./src/state/sharedSettings.ts"
