@@ -2,6 +2,7 @@ import type { ContextMenuItem, ContextMenuSource } from "@t3tools/contracts";
 import { type M, mSource, msg } from "gt-react";
 
 import { trackSafePolygon, type SafePolygonSide } from "./lib/safePolygon";
+import { windowControlsOverlayHeight } from "./lib/windowControlsOverlay";
 import { cn } from "./lib/utils";
 import { focusedThreadPopout } from "./threadPopoutStore";
 
@@ -237,7 +238,12 @@ function clampMenuPosition(
 ) {
   const rect = menu.getBoundingClientRect();
   const left = Math.min(Math.max(4, preferredLeft), Math.max(4, view.innerWidth - rect.width - 4));
-  const top = Math.min(Math.max(4, preferredTop), Math.max(4, view.innerHeight - rect.height - 4));
+  // Windows and Linux draw the window buttons over the page, whatever the menu's z-index.
+  const minTop = windowControlsOverlayHeight() + 4;
+  const top = Math.min(
+    Math.max(minTop, preferredTop),
+    Math.max(minTop, view.innerHeight - rect.height - 4),
+  );
   menu.style.left = `${left}px`;
   menu.style.top = `${top}px`;
 }
