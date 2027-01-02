@@ -190,7 +190,12 @@ export function startThreadNotifications(
         .has(threadKey({ environmentId, threadId: thread.id }))
     )
       return;
-    const { notificationMode: mode, inAppNotificationsEnabled } = getClientSettings();
+    const {
+      notificationMode: mode,
+      inAppNotificationsEnabled,
+      notificationsOnlyWhenNeeded,
+    } = getClientSettings();
+    const skipSystemAlert = notificationsOnlyWhenNeeded && kind === "completion";
     const active = activeThread();
     const title =
       kind === "completion"
@@ -204,10 +209,14 @@ export function startThreadNotifications(
               : status === "request"
                 ? m(msg("Guest request"))
                 : m(msg("Input needed"));
-    if (hasNotificationSound(mode)) {
-      void playNotificationSound(kind, () =>
-        hasNotificationSound(getClientSettings().notificationMode),
-      );
+    if (!skipSystemAlert && hasNotificationSound(mode)) {
+      void playNotificationSound(kind, () => {
+        const current = getClientSettings();
+        return (
+          hasNotificationSound(current.notificationMode) &&
+          !(current.notificationsOnlyWhenNeeded && kind === "completion")
+        );
+      });
     }
     const threadRef = { environmentId, threadId: thread.id };
     // A thread watched in its own focused window needs no toast or OS notification.
@@ -258,6 +267,7 @@ export function startThreadNotifications(
       return;
     }
     if (
+      skipSystemAlert ||
       !hasDesktopNotifications(mode) ||
       (document.visibilityState === "visible" && document.hasFocus()) ||
       typeof Notification === "undefined" ||

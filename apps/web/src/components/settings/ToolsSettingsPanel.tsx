@@ -18,7 +18,7 @@ import { FoldedSettingsSection } from "./FoldedSettingsSection";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { writeAgentMcpServerOff } from "@t3tools/client-runtime/state/server";
 import { isAgentMcpServerOff, isT3McpServer } from "@t3tools/shared/agentTools";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 import { BuildingIcon, CheckIcon, PencilIcon, PlusIcon, Trash2Icon } from "~/classicIcons";
 import { type ReactNode, useEffect, useState } from "react";
@@ -521,7 +521,6 @@ function McpServerRows({
 }
 
 function McpGatewayOffRow({
-  environmentId,
   impact,
 }: {
   readonly environmentId: EnvironmentId;
@@ -531,22 +530,13 @@ function McpGatewayOffRow({
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 first:rounded-t-xl">
       <p className="min-w-0 text-xs text-muted-foreground">
         {impact === "sign-in" ? (
-          <T>The MCP gateway is off, so you can't sign in here.</T>
+          <T>The MCP gateway is off on this server, so you can't sign in here.</T>
         ) : impact === "use" ? (
-          <T>The MCP gateway is off, so agents don't use these sign-ins.</T>
+          <T>The MCP gateway is off on this server, so agents don't use these sign-ins.</T>
         ) : (
-          <T>The MCP gateway is off. Turn it on in Labs to use sign-ins here.</T>
+          <T>The MCP gateway is off on this server. Update it to use sign-ins here.</T>
         )}
       </p>
-      <Button
-        variant="outline"
-        size="sm"
-        render={
-          <Link to="/settings/labs" search={{ machine: environmentId }} hash="mcp-gateway-beta" />
-        }
-      >
-        <T>Open Labs</T>
-      </Button>
     </div>
   );
 }

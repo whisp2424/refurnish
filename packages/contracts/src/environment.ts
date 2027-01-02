@@ -131,8 +131,14 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   projectWorktreeCleanup: Schema.optionalKey(Schema.Boolean),
   settledWorktreeCleanup: Schema.optionalKey(Schema.Boolean),
   worktreesDirectory: Schema.optionalKey(Schema.Boolean),
-  /** Sent by macOS servers, which honor the fastWorktreeCheckout setting. */
+  /** Honors the deleteOldToolCalls setting. */
+  deleteOldToolCalls: Schema.optionalKey(Schema.Boolean),
+  /** Settings patches take `setProjectMcpServer`; older servers drop it. */
+  projectMcpServerEdits: Schema.optionalKey(Schema.Boolean),
+  /** Sent by servers that honor the fastWorktreeCheckout setting. */
   fastWorktreeCheckout: Schema.optionalKey(Schema.Boolean),
+  /** Honors `holdPhoneAlertsAtComputer`; older servers drop it, so hide its switch where absent. */
+  phoneAlertHold: Schema.optionalKey(Schema.Boolean),
   threadAutoSettlementScope: Schema.optionalKey(Schema.Boolean),
   threadRestartContinuation: Schema.optionalKey(Schema.Boolean),
   projectSettingsOverrides: Schema.optionalKey(Schema.Boolean),

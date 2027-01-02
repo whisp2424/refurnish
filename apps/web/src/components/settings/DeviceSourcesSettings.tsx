@@ -191,7 +191,6 @@ export function DeviceSourcesSettings(props: {
   });
   // Environments with devices off are left out: the switch above already says so.
   const active = members.filter((member) => member.settings?.enableDeviceSupport);
-  const simlockEnabled = members.some((member) => member.settings?.simlockDeviceHostsEnabled);
   // Like every scoped setting, a change reaches the connected environments and skips the rest.
   const disabled = projectScope || busy || members.length === 0;
 
@@ -530,7 +529,7 @@ export function DeviceSourcesSettings(props: {
     }
   }
 
-  if (props.supportsSimlock && simlockEnabled) {
+  if (props.supportsSimlock) {
     const simlockHosts = new Map<string, SimlockDeviceHostConfig>();
     for (const environment of simlockEnvironments)
       for (const host of environment.hosts)
@@ -598,7 +597,7 @@ export function DeviceSourcesSettings(props: {
             <T>Expo Simulators</T>
           </MenuItem>
         ) : null}
-        {props.supportsSimlock && simlockEnabled ? (
+        {props.supportsSimlock ? (
           <MenuItem
             onClick={() =>
               setEditing({ kind: "simlock", host: newSimlockDeviceHost(randomUUID()), isNew: true })

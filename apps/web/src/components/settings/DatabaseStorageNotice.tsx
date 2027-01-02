@@ -6,6 +6,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import {
+  canReclaimDatabase,
   databaseReclaimMinutes,
   type DatabaseStorageStatus,
   type EnvironmentId,
@@ -74,7 +75,7 @@ export function DatabaseStorageNotice({
           (environment) => environment.environmentId === recommendation.environmentId,
         )?.label ?? recommendation.environmentId,
       reclaimable:
-        recommendation.status.canReclaim === true &&
+        canReclaimDatabase(recommendation.status) &&
         permissions[environmentIds.indexOf(recommendation.environmentId)] === true,
     }));
   if (visible.length === 0) return null;

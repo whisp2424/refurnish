@@ -195,7 +195,13 @@ describe("searchSettings", () => {
       )
       .map((item) => item.id);
 
-    expect(blockedInAllScope).toEqual(["worktree-fast-checkout"]);
+    expect(blockedInAllScope).toEqual([]);
+    expect(
+      isSettingsSearchScopeAvailable(
+        getSettingsSearchTargetScope("worktree-fast-checkout")!.scope,
+        "all",
+      ),
+    ).toBe(false);
   });
 
   it("opens commit and pull request writing targets from project and checkout scopes", () => {

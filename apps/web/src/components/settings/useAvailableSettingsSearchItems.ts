@@ -13,6 +13,7 @@ import { usePeerLinkHosts } from "~/state/peerLinks";
 import { hasMcpFailuresAtom } from "~/state/presentation";
 import { useEnvironmentQuery } from "~/state/query";
 import { useEnvironmentScope } from "~/state/session";
+import { useHiddenSettingsState, hiddenSettingsVisible } from "./hiddenSettings";
 import { isWslSettingsRowVisible } from "./ConnectionsSettings.logic";
 import { isProviderSettingsEnvironmentAvailable } from "./ProviderSettingsPanel.logic";
 import {
@@ -37,8 +38,7 @@ export function useHasMcpGatewayEnvironment() {
     environments.some(
       ({ serverConfig }) =>
         serverConfig !== null &&
-        (serverConfig.settings.mcpGatewayEnabled ||
-          serverConfig.settings.disabledAgentMcpServers.length > 0 ||
+        (serverConfig.settings.disabledAgentMcpServers.length > 0 ||
           Object.keys(serverConfig.settings.mcpServers).length > 0),
     )
   );
@@ -63,6 +63,19 @@ export function useAvailableSettingsSearchItems() {
         environment.connection.phase === "connected" &&
         environment.serverConfig?.environment.capabilities.fastWorktreeCheckout === true,
     ) === true;
+  const hasDeleteOldToolCallsEnvironment =
+    environments.some(
+      (environment) =>
+        environment.connection.phase === "connected" &&
+        environment.serverConfig?.environment.capabilities.deleteOldToolCalls === true,
+    ) === true;
+  const hasPhoneAlertHoldEnvironment =
+    environments.some(
+      (environment) =>
+        environment.connection.phase === "connected" &&
+        environment.serverConfig?.environment.capabilities.phoneAlertHold === true,
+    ) === true;
+  const isHiddenSettingsVisible = hiddenSettingsVisible(useHiddenSettingsState());
   const hasAgentFeedbackEnvironment =
     environments.some(
       (environment) =>
@@ -108,6 +121,9 @@ export function useAvailableSettingsSearchItems() {
     managedTunnelActive,
     hasPeerLinkHost,
     hasFastWorktreeCheckoutEnvironment,
+    hasDeleteOldToolCallsEnvironment,
+    hasPhoneAlertHoldEnvironment,
+    hiddenSettingsVisible: isHiddenSettingsVisible,
     hasAgentFeedbackEnvironment,
     hasTextGeneratorsEnvironment,
     hasPrimaryEnvironment: primaryEnvironmentId !== null,

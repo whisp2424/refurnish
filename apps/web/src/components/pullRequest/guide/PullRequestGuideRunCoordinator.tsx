@@ -112,11 +112,16 @@ function watchGuideRun(
         },
       });
     };
-    const mode = getClientSettings().notificationMode;
-    if (hasNotificationSound(mode)) {
-      void playNotificationSound(failure === null ? "completion" : "input", () =>
-        hasNotificationSound(getClientSettings().notificationMode),
-      );
+    const { notificationMode: mode, notificationsOnlyWhenNeeded } = getClientSettings();
+    const skipSystemAlert = notificationsOnlyWhenNeeded && failure === null;
+    if (!skipSystemAlert && hasNotificationSound(mode)) {
+      void playNotificationSound(failure === null ? "completion" : "input", () => {
+        const current = getClientSettings();
+        return (
+          hasNotificationSound(current.notificationMode) &&
+          !(current.notificationsOnlyWhenNeeded && failure === null)
+        );
+      });
     }
     if (looking) {
       const toastId = toastManager.add({

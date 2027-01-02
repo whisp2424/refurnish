@@ -1,4 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
+import { isHiddenSettingsPhrase } from "./hiddenSettings";
+import { updateClientSettings } from "../../hooks/useSettings";
 import { useNavigate } from "@tanstack/react-router";
 import { useGT, useMessages, part, plural } from "gt-react";
 import {
@@ -225,7 +227,13 @@ export function SettingsList({
             ref={searchInputRef}
             type="text"
             value={query}
-            onChange={(event) => onQueryChange(event.currentTarget.value)}
+            onChange={(event) => {
+              const next = event.currentTarget.value;
+              if (isHiddenSettingsPhrase(next)) {
+                void updateClientSettings({ hiddenSettingsUnlocked: true });
+              }
+              onQueryChange(next);
+            }}
             onKeyDown={handleSearchKeyDown}
             placeholder={gt`Search`}
             aria-label={gt`Search settings`}

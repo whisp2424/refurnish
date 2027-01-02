@@ -546,6 +546,32 @@ export function AppearanceSettingsPanel() {
               />
             }
           />
+          <SettingsRow
+            {...searchableSetting("shared-panel-width")}
+            devicePreference
+            description={gt`Share the right side panel width across every thread instead of remembering a separate width for each one.`}
+            resetAction={
+              settings.sharedPanelWidth !== DEFAULT_UNIFIED_SETTINGS.sharedPanelWidth ? (
+                <SettingResetButton
+                  ariaLabel={gt`Reset shared panel width to default`}
+                  onClick={() =>
+                    updateSettings({
+                      sharedPanelWidth: DEFAULT_UNIFIED_SETTINGS.sharedPanelWidth,
+                    })
+                  }
+                />
+              ) : null
+            }
+            control={
+              <Switch
+                checked={settings.sharedPanelWidth}
+                onCheckedChange={(checked) =>
+                  updateSettings({ sharedPanelWidth: Boolean(checked) })
+                }
+                aria-label={gt`Shared panel width`}
+              />
+            }
+          />
         </AdvancedSettings>
       </SettingsSection>
 
